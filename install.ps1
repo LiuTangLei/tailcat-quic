@@ -2,7 +2,7 @@
 # No elevation, execution-policy changes, services or network settings.
 [CmdletBinding()]
 param(
-    [string]$Version = 'v0.8.2-quic',
+    [string]$Version = 'v0.8.0-quic.2',
     [string]$InstallDir = (Join-Path $env:LOCALAPPDATA 'Programs\tailcat-quic'),
     [switch]$NoPath,
     [switch]$DryRun

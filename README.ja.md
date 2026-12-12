@@ -24,6 +24,12 @@ irm https://raw.githubusercontent.com/LiuTangLei/tailcat-quic/quic-v0.7/install.
 
 インストーラは対象プラットフォームを選び、ダウンロードを検証します。アーカイブ、DEB/RPM、Homebrew、Scoop、Nix、コンテナは[インストールガイド](INSTALL.md)を参照してください。
 
+このリリースは上流の v0.8.0 に基づきます。Go からのインストールでは修正後のバージョンを指定してください。
+
+```sh
+go run github.com/LiuTangLei/tailcat-quic/install@v0.8.0-quic.2
+```
+
 ## クイックスタート
 
 ### テキストやファイルを送る

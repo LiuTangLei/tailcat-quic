@@ -1,5 +1,11 @@
 # tailcat-quic changelog
 
+## v0.8.0-quic.2
+
+- Restore the upstream v0.8.0 base in the version string. The changes previously published under v0.8.1-quic and v0.8.2-quic are included.
+- Check the latest merged upstream tag before packaging and pin the Go installer explicitly.
+- Use epoch 1 for DEB and RPM so users of the earlier labels can upgrade.
+
 ## v0.8.2-quic
 
 - Reuse QUIC datagram buffers and reduce copying between the UDP socket and the H3 transport.

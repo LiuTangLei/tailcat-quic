@@ -24,6 +24,12 @@ irm https://raw.githubusercontent.com/LiuTangLei/tailcat-quic/quic-v0.7/install.
 
 The installers select your platform and verify the download. Archives, DEB/RPM, Homebrew, Scoop, Nix and containers are covered in [Installation](INSTALL.md).
 
+This fork tracks upstream v0.8.0. For Go installs, pin the corrected fork revision explicitly.
+
+```sh
+go run github.com/LiuTangLei/tailcat-quic/install@v0.8.0-quic.2
+```
+
 ## Quick start
 
 ### Send text or a file

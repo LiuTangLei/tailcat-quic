@@ -24,6 +24,17 @@ TARGETS = ('linux/amd64', 'linux/arm64', 'linux/arm', 'darwin/amd64',
 def capture(*cmd: str) -> str:
     return subprocess.check_output(cmd, text=True).strip()
 
+def check_release_version(version: str, merged_tags: list[str]) -> None:
+    # Upstream releases have plain tags. Ignore fork, installer and preview
+    # tags and compare numerically (v0.10.0 follows v0.9.0).
+    bases = [t for t in merged_tags if re.fullmatch(r'v[0-9]+\.[0-9]+\.[0-9]+', t)]
+    if not bases:
+        raise ValueError('no merged upstream release tag found, fetch upstream tags first')
+    base = max(bases, key=lambda tag: tuple(map(int, tag[1:].split('.'))))
+    if not re.fullmatch(re.escape(base) + r'-quic(?:\.[1-9][0-9]*)?', version):
+        raise ValueError(f'latest merged upstream release is {base}, use {base}-quic or {base}-quic.N')
+
+
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--output', type=Path, required=True)
@@ -52,6 +63,10 @@ def main() -> None:
         p.error('release requires clean source and no local dependency overrides')
     validation = 'docs/release-validation-'+a.version+'.md'
     if not a.test_only:
+        try:
+            check_release_version(a.version, capture('git', 'tag', '--merged', 'HEAD', '--list', 'v*').splitlines())
+        except ValueError as err:
+            p.error(str(err))
         if not (root/validation).is_file():
             p.error('missing required release validation document: '+validation)
         subprocess.run(['go', 'run', '-mod=readonly', 'scripts/check-installers.go',
@@ -131,7 +146,9 @@ def main() -> None:
             binary = out/('tailcat-linux-'+arch)
             if not binary.is_file():
                 continue
-            config = {'name':'tailcat-quic', 'arch':nfpm_arch, 'platform':'linux',
+            # Keep epoch 1 across future releases so both package managers
+            # upgrade installations carrying the historical 0.8.2 label.
+            config = {'name':'tailcat-quic', 'epoch':'1', 'arch':nfpm_arch, 'platform':'linux',
                       'version':a.version[1:], 'maintainer':'LiuTangLei',
                       'description':'Independent QUIC/HTTP3-only Tailcat tunnel with BBRv3.',
                       'homepage':'https://github.com/LiuTangLei/tailcat-quic', 'license':'BSD-3-Clause',

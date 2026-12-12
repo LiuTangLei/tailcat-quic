@@ -1,11 +1,11 @@
 #!/bin/sh
 # Install the QUIC fork only. No sudo, service startup, keys or firewall changes.
 # Usage: curl -fsSL .../install.sh | sh
-#        sh install.sh --version v0.8.2-quic --bin-dir /custom/bin
+#        sh install.sh --version v0.8.0-quic.2 --bin-dir /custom/bin
 set -eu
 
 tailcat_install() {
-    version=${TAILCAT_VERSION:-v0.8.2-quic}
+    version=${TAILCAT_VERSION:-v0.8.0-quic.2}
     bindir=${TAILCAT_BIN_DIR:-}
     dry_run=false
     while [ "$#" -gt 0 ]; do
@@ -26,7 +26,7 @@ tailcat_install() {
         Linux) os=linux ;;
         Darwin) os=darwin ;;
         FreeBSD|OpenBSD)
-            echo 'Use the source installer: go run github.com/LiuTangLei/tailcat-quic/install@latest' >&2
+            echo "Use the source installer: go run github.com/LiuTangLei/tailcat-quic/install@$version" >&2
             return 2 ;;
         *) echo 'Unsupported OS; Windows users should use install.ps1 or Scoop.' >&2; return 2 ;;
     esac

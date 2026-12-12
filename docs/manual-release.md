@@ -2,7 +2,9 @@
 
 ## Source and dependencies
 
-Use a clean checkout of the release commit with public immutable module pins and `GOWORK=off`. New versions use semantic versions or a `-quic` suffix. Preserve historical tags. Record the exact source revision, dependency revisions, toolchain, test scope and artifact hashes.
+Use a clean checkout of the release commit with public immutable module pins and `GOWORK=off`. Keep the numeric version of the latest merged upstream Tailcat release. Tag the first build as `vX.Y.Z-quic` and subsequent fork revisions as `vX.Y.Z-quic.N` with increasing positive integers. A fork fix never increments the upstream patch number. Preserve historical tags.
+
+Fetch the upstream release tags and check the merged base before packaging. The package script checks the highest merged plain release tag numerically. Run `python3 scripts/test-release-version.py` to exercise the rule. Preserve package epoch 1 for DEB and RPM so upgrades from the historical v0.8.1-quic and v0.8.2-quic labels sort correctly. Confirm both formats in the final packages. Keep the Go bootstrap instructions pinned to the exact fork revision because Go version ordering can prefer those historical tags. Record the exact source revision, dependency revisions, toolchain, test scope and artifact hashes.
 
 Keep maintenance policy here and in `AGENTS.md`, rather than in the user quick start. The shared `quic-go` repository remains automation-free. This public application repository may use bounded, manually dispatched package/container jobs on standard GitHub-hosted runners; do not add heavier per-commit automation, larger/GPU runners or long-lived caches/artifacts.
 

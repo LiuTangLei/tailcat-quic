@@ -15,6 +15,15 @@ commit() {
     git -c user.name=Test -c user.email=test@example.invalid -c commit.gpgSign=false commit -qm fixture
 }
 tag=$(sed -n 's/^const version = "\(.*\)"$/\1/p' install/main.go)
+# BSD users must see the exact fork revision even when Go prefers an older build.
+mkdir "$tmp/bin"
+printf '%s\n' '#!/bin/sh' 'echo FreeBSD' > "$tmp/bin/uname"
+chmod +x "$tmp/bin/uname"
+if PATH="$tmp/bin:$PATH" TAILCAT_VERSION= sh install.sh > "$tmp/result" 2>&1; then
+    echo 'FreeBSD should direct users to the source installer' >&2
+    exit 1
+fi
+grep -F "go run github.com/LiuTangLei/tailcat-quic/install@$tag" "$tmp/result"
 check() { "$tmp/check" -version "$tag" "$@"; }
 reject() {
     if check > "$tmp/result" 2>&1; then
