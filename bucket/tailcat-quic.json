@@ -1,16 +1,16 @@
 {
-  "version": "0.8.0-quic",
+  "version": "0.8.1-quic",
   "description": "Independent Tailcat QUIC/HTTP3 fork with BBRv3; not the official WireGuard client.",
   "homepage": "https://github.com/LiuTangLei/tailcat-quic",
   "license": "BSD-3-Clause",
   "architecture": {
     "64bit": {
-      "url": "https://github.com/LiuTangLei/tailcat-quic/releases/download/v0.8.0-quic/tailcat_0.8.0-quic_windows_amd64.zip",
-      "hash": "0156964067b1114bf23d953ddf0c1ec132bb4d2756edbc8c1c011372f6355679"
+      "url": "https://github.com/LiuTangLei/tailcat-quic/releases/download/v0.8.1-quic/tailcat_0.8.1-quic_windows_amd64.zip",
+      "hash": "e2adfb16b2ecdc628df61f5e72fc9753a5fb1017cf62967528467efb54a4a794"
     },
     "arm64": {
-      "url": "https://github.com/LiuTangLei/tailcat-quic/releases/download/v0.8.0-quic/tailcat_0.8.0-quic_windows_arm64.zip",
-      "hash": "0ab152e19e791adf675e5e38ced91cd6b586f998dc25fe4e827b34b3e373602b"
+      "url": "https://github.com/LiuTangLei/tailcat-quic/releases/download/v0.8.1-quic/tailcat_0.8.1-quic_windows_arm64.zip",
+      "hash": "ea0479250ee90cc759bf1509002c7ae12407998afcad8317d270060d97cce81d"
     }
   },
   "bin": "tailcat.exe",

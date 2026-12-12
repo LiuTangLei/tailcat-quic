@@ -1,36 +1,36 @@
 {
   "repository": "LiuTangLei/tailcat-quic",
-  "version": "v0.8.0-quic",
-  "source_commit": "112d955a31960a9c952e2b7bb1075e56918eeb70",
-  "base_url": "https://github.com/LiuTangLei/tailcat-quic/releases/download/v0.8.0-quic",
+  "version": "v0.8.1-quic",
+  "source_commit": "5f3d03c115219ec6752d09dd1a2f8f28b03210fe",
+  "base_url": "https://github.com/LiuTangLei/tailcat-quic/releases/download/v0.8.1-quic",
   "platforms": {
     "linux/amd64": {
-      "asset": "tailcat_0.8.0-quic_linux_amd64.tar.gz",
-      "sha256": "712eb6638e9658b21ec4d32c5a40ecaf1949919e1d04f7403cb04f02aeed8622"
+      "asset": "tailcat_0.8.1-quic_linux_amd64.tar.gz",
+      "sha256": "1535e434ebe6249c831b1be00c7eb70edd3e058592c90cc1cd1c5737d96ec979"
     },
     "linux/arm64": {
-      "asset": "tailcat_0.8.0-quic_linux_arm64.tar.gz",
-      "sha256": "3967a7ef3f6b5e5b44927fd84dfe3d68106fa06ba2f500486473335f596eccf7"
+      "asset": "tailcat_0.8.1-quic_linux_arm64.tar.gz",
+      "sha256": "92f1d77e174269df1df2a67d61a9663ec5216af8a83bcac8f31079ebd0da53f8"
     },
     "linux/armv7": {
-      "asset": "tailcat_0.8.0-quic_linux_armv7.tar.gz",
-      "sha256": "4c1ff29e8b2b7ef403faf0ad2d69dd6a674e428a741b0e9fc003be1ed7878fd9"
+      "asset": "tailcat_0.8.1-quic_linux_armv7.tar.gz",
+      "sha256": "6bdcc6abed8a9ad3adb6553c2dc53e810a3e19143ccf520c5584c3970a59b970"
     },
     "darwin/amd64": {
-      "asset": "tailcat_0.8.0-quic_darwin_amd64.tar.gz",
-      "sha256": "1d8f57d837d90f6fa3fdad79b477218c976ddeaf271e003d9d6c66106fb87309"
+      "asset": "tailcat_0.8.1-quic_darwin_amd64.tar.gz",
+      "sha256": "851bb24de714faf00f93cc50e20411bbe020b2c0d89ca47e68dac1b5c53cd6a8"
     },
     "darwin/arm64": {
-      "asset": "tailcat_0.8.0-quic_darwin_arm64.tar.gz",
-      "sha256": "f974a58b75b9d162596cbd61410e29653095c316acc68b03826a1cb250f7a4a9"
+      "asset": "tailcat_0.8.1-quic_darwin_arm64.tar.gz",
+      "sha256": "93db6188a8e4f063ec89b0205f0cae5ef3610ee00b801e33a63305ab266e79af"
     },
     "windows/amd64": {
-      "asset": "tailcat_0.8.0-quic_windows_amd64.zip",
-      "sha256": "0156964067b1114bf23d953ddf0c1ec132bb4d2756edbc8c1c011372f6355679"
+      "asset": "tailcat_0.8.1-quic_windows_amd64.zip",
+      "sha256": "e2adfb16b2ecdc628df61f5e72fc9753a5fb1017cf62967528467efb54a4a794"
     },
     "windows/arm64": {
-      "asset": "tailcat_0.8.0-quic_windows_arm64.zip",
-      "sha256": "0ab152e19e791adf675e5e38ced91cd6b586f998dc25fe4e827b34b3e373602b"
+      "asset": "tailcat_0.8.1-quic_windows_arm64.zip",
+      "sha256": "ea0479250ee90cc759bf1509002c7ae12407998afcad8317d270060d97cce81d"
     }
   },
   "source_platforms": [
