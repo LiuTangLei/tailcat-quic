@@ -139,10 +139,18 @@ def main():
     parser.add_argument("--repo", default="LiuTangLei/tailcat-quic")
     parser.add_argument("--assets", type=Path, help="verify an existing download instead of downloading")
     parser.add_argument("--revision", help="exact source commit used to build the executable")
+    parser.add_argument("--published", action="store_true", help="verify the public module after pushing the application tag")
+    parser.add_argument("--stable", help="also verify this stable branch revision and the nested installer tag")
     args = parser.parse_args()
     if not re.fullmatch(r"v[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?", args.tag):
         parser.error("unexpected release tag")
     revision = run(["git", "rev-parse", "--verify", (args.revision or "HEAD") + "^{commit}"], capture_output=True).stdout.strip()
+    cmd = ["go", "run", "-mod=readonly", "scripts/check-installers.go", "-version", args.tag, "-revision", revision]
+    if args.published or not args.assets:
+        cmd.append("-published")
+    if args.stable:
+        cmd += ["-stable", args.stable]
+    run(cmd, env={**os.environ, "GOWORK": "off"})
     pins = release_module_pins(revision)
     if args.assets:
         verify(args.assets.resolve(), args.tag, revision, pins)

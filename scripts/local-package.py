@@ -50,6 +50,9 @@ def main() -> None:
     overrides = [('tailscale.com', a.tailscale_root), ('github.com/quic-go/quic-go', a.quic_root)]
     if not a.test_only and (dirty or any(path for _, path in overrides)):
         p.error('release requires clean source and no local dependency overrides')
+    if not a.test_only:
+        subprocess.run(['go', 'run', '-mod=readonly', 'scripts/check-installers.go',
+                        '-version', a.version, '-revision', 'HEAD'], check=True)
     if (out / 'build.json').exists():
         p.error('output already contains a build; preserve previous evidence')
     out.mkdir(parents=True, exist_ok=True)
