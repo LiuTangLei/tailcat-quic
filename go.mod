@@ -1,11 +1,11 @@
 module github.com/tailscale/tailcat
 
-// Tailcat's H3 core is based on v1.104.7 with the backports used by Tailcat 0.8.0.
-replace tailscale.com => github.com/LiuTangLei/tailscale v1.104.7-tailcat.1
+// Tailcat's H3 core is based on v1.104.7 with the backports used by Tailcat 0.8.1.
+replace tailscale.com => github.com/LiuTangLei/tailscale v1.104.7-tailcat.2
 
-replace github.com/quic-go/quic-go => github.com/LiuTangLei/quic-go v0.65.0-quic.4
+replace github.com/quic-go/quic-go => github.com/LiuTangLei/quic-go v0.65.0-quic.5
 
-replace github.com/refraction-networking/utls => github.com/LiuTangLei/utls v1.8.3-0.20261021023852-7effde6a93dc
+replace github.com/refraction-networking/utls => github.com/LiuTangLei/utls v1.8.3-quic.2
 
 go 1.27.4
 
@@ -97,6 +97,7 @@ require (
 	github.com/mdlayher/sdnotify v1.0.0 // indirect
 	github.com/mdlayher/socket v0.7.0 // indirect
 	github.com/mitchellh/go-ps v1.0.0 // indirect
+	github.com/molecule-man/go-brrr v1.2.0 // indirect
 	github.com/pierrec/lz4/v4 v4.1.26 // indirect
 	github.com/pires/go-proxyproto v0.15.0 // indirect
 	github.com/quic-go/qpack v0.6.0 // indirect

@@ -1,5 +1,12 @@
 # tailcat-quic changelog
 
+## v0.8.1-quic
+
+- Notify newly admitted peers directly and coalesce endpoint changes for existing peers.
+- Cancel superseded connection attempts and keep pending traffic alive during maintenance.
+- Give reliable streams a turn under datagram load. Retire congestion samples on probe requeue and Retry.
+- Check the packaged source checksum against all three installer defaults before release.
+
 ## v0.8.0-quic
 
 - Merge upstream Tailcat v0.8.0: `serve` port mappings to LAN hosts or other local ports, Unix-domain socket targets, `serve --qr`, `serve --log`, the `perf` command and service, SSH local forwarding to loopback, `cp`/`ssh -i`, the C shared library (`cmd/libtailcat`), `GOOS=android` Termux builds (not yet in the release package set), DERP-over-WebSocket and HTTPS/SOCKS proxy egress, plus upstream's crash and hang fixes. See the upstream v0.8.0 notes below.

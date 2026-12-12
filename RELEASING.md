@@ -6,4 +6,4 @@ For a code change, run the relevant tests and include a short explanation of the
 
 Use the [release procedure](docs/manual-release.md) to build, verify and publish. New versions use semantic versions or a `-quic` suffix. Historical tags are immutable.
 
-For the current release scope, see [v0.8.0-quic validation](docs/release-validation-v0.8.0-quic.md).
+See the validation record attached to each [release](https://github.com/LiuTangLei/tailcat-quic/releases).
