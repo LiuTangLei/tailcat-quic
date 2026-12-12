@@ -367,7 +367,13 @@ type locoBackend struct {
 	pendingAllow map[key.NodePublic]bool          // in-flight admission, false if disconnected while pending
 	nm           *netmap.NetworkMap
 	eps          []netip.AddrPort // our current local UDP endpoints, sorted
-	closeOnce    sync.Once
+
+	// endpointMu serializes sends, never while holding mu. One queued
+	// broadcast picks up every endpoint change since the last snapshot.
+	endpointMu         sync.Mutex
+	broadcastQueued    bool // guarded by mu
+	sendEndpointPacket func(key.NodePublic, []byte)
+	closeOnce          sync.Once
 }
 
 func (b *locoBackend) derpRegionID() tailcfg.DERPRegionID {
@@ -1079,6 +1085,11 @@ func newLocoBackend(priv key.NodePrivate, psk PresharedKey) *locoBackend {
 		panic(fmt.Sprintf("generating H3 bootstrap nonce: %v", err))
 	}
 	lb.discoPublic = sync.OnceValue(func() key.DiscoPublic { return discoPrivateForNode(lb.priv).Public() })
+	lb.sendEndpointPacket = func(k key.NodePublic, pkt []byte) {
+		if _, err := lb.sys.MagicSock.Get().SendDERPPacketTo(k, lb.derpRegionID(), pkt); err != nil {
+			lb.logf("advertiseEndpoints to %v: %v", k.ShortString(), err)
+		}
+	}
 	return lb
 }
 
@@ -1629,10 +1640,11 @@ func (b *locoBackend) peerForIP(ip netip.Addr) (_ wgengine.PeerForIP, ok bool) {
 
 // onEngineStatus is the wgengine status callback. It watches for
 // changes to our magicsock UDP endpoints (learned via STUN and from
-// local interfaces) and advertises them to all current peers. Tailcat
-// has no control plane distributing endpoints, and magicsock never
-// attempts a direct path to a peer with no known endpoints, so these
-// advertisements are what make direct connections possible at all.
+// local interfaces) and, only when that set actually changes,
+// advertises it to all current peers. Tailcat has no control plane
+// distributing endpoints, and magicsock never attempts a direct path to
+// a peer with no known endpoints, so these advertisements are what make
+// direct connections possible at all.
 func (b *locoBackend) onEngineStatus(st *wgengine.Status, err error) {
 	if err != nil || st == nil {
 		return
@@ -1644,37 +1656,42 @@ func (b *locoBackend) onEngineStatus(st *wgengine.Status, err error) {
 	slices.SortFunc(eps, func(a, b netip.AddrPort) int { return a.Compare(b) })
 	eps = slices.Compact(eps)
 	b.mu.Lock()
-	changed := !slices.Equal(eps, b.eps)
-	if changed {
+	if !slices.Equal(eps, b.eps) {
 		b.eps = eps
+		b.queueEndpointBroadcastLocked()
 	}
 	b.mu.Unlock()
-	if changed && len(eps) > 0 {
-		go b.advertiseEndpoints()
-	}
 }
 
-// advertiseEndpoints sends our current UDP endpoints to every known
-// peer in a disco CallMeMaybe message over DERP, the same message the
-// control plane flow uses in regular Tailscale. The peer's magicsock
-// reacts by disco-pinging those endpoints, which both teaches it a
-// direct path to us and teaches us its address from the pings we
-// receive back. It's called whenever our endpoints change and when a
-// peer first completes the meow handshake, and is idempotent.
-func (b *locoBackend) advertiseEndpoints() {
-	if runtime.GOOS == "js" {
-		// In browsers this does nothing: js/wasm has no UDP, so
-		// peers disco-pinging whatever endpoints magicsock reports
-		// could never reach us. Direct browser connections would
-		// need WebRTC; see
-		// https://github.com/tailscale/tailcat/issues/4.
+// queueEndpointBroadcastLocked schedules at most one follow-up while an
+// advertisement is in flight. The caller holds b.mu.
+func (b *locoBackend) queueEndpointBroadcastLocked() {
+	if runtime.GOOS == "js" || len(b.eps) == 0 || b.broadcastQueued {
 		return
 	}
+	b.broadcastQueued = true
+	go b.advertiseEndpoints(nil)
+}
+
+// advertiseEndpoints sends a disco CallMeMaybe over DERP so that peers
+// can discover direct paths. A nil client broadcasts the latest snapshot.
+func (b *locoBackend) advertiseEndpoints(client *tailcfg.Node) {
+	// Serialize the snapshot as well as the send. A delayed admission
+	// must not announce an old address after a newer broadcast.
+	b.endpointMu.Lock()
+	defer b.endpointMu.Unlock()
 	b.mu.Lock()
-	eps := slices.Clone(b.eps)
+	eps := b.eps // immutable: onEngineStatus replaces the slice
 	var peers []tailcfg.NodeView
-	if b.nm != nil {
-		peers = b.nm.Peers
+	if client == nil {
+		b.broadcastQueued = false
+		if b.nm != nil {
+			peers = b.nm.Peers
+		}
+	} else if b.clients[client.Key] == client && !b.broadcastQueued {
+		// A pending broadcast already includes this client. A disconnected
+		// (or readmitted) client no longer owns this exact node.
+		peers = []tailcfg.NodeView{client.View()}
 	}
 	b.mu.Unlock()
 	if len(eps) == 0 || len(peers) == 0 {
@@ -1682,19 +1699,12 @@ func (b *locoBackend) advertiseEndpoints() {
 	}
 	payload := (&disco.CallMeMaybe{MyNumber: eps}).AppendMarshal(nil)
 	discoPriv := discoPrivateForNode(b.priv)
-	mc := b.sys.MagicSock.Get()
-	regionID := b.derpRegionID()
 	for _, p := range peers {
-		// Frame and seal the message the same way magicsock's
-		// sendDiscoMessage does, so the peer's stock magicsock
-		// processes it natively.
 		pkt := make([]byte, 0, 512)
 		pkt = append(pkt, disco.Magic...)
 		pkt = b.discoPublic().AppendTo(pkt)
 		pkt = append(pkt, discoPriv.Shared(p.DiscoKey()).Seal(payload)...)
-		if _, err := mc.SendDERPPacketTo(p.Key(), regionID, pkt); err != nil {
-			b.logf("advertiseEndpoints to %v: %v", p.Key().ShortString(), err)
-		}
+		b.sendEndpointPacket(p.Key(), pkt)
 	}
 }
 
@@ -1921,9 +1931,11 @@ func (b *locoBackend) onMeow(src key.NodePublic, discoPub key.DiscoPublic) bool 
 	// The H3 device consults the live admission and source-address policy;
 	// a bootstrap acknowledgment does not establish an application session.
 
-	// Tell the new client our UDP endpoints so both sides can attempt
-	// a direct path. Async because advertiseEndpoints takes b.mu.
-	go b.advertiseEndpoints()
+	// Existing clients already know our endpoints. If a broadcast is
+	// pending, it will pick up the new network map under b.mu.
+	if runtime.GOOS != "js" && len(b.eps) > 0 && !b.broadcastQueued {
+		go b.advertiseEndpoints(b.clients[src])
+	}
 	return true
 }
 
@@ -2211,7 +2223,9 @@ func (c *Client) initLocked() error {
 		close(meowWait)
 		// The server just learned who we are; tell it our UDP
 		// endpoints so both sides can attempt a direct path.
-		lb.advertiseEndpoints()
+		lb.mu.Lock()
+		lb.queueEndpointBroadcastLocked()
+		lb.mu.Unlock()
 	})
 	lb.onDERPRecv = func(regionID tailcfg.DERPRegionID, src key.NodePublic, pkt []byte) bool {
 		if !isH3Meow(pkt) {
