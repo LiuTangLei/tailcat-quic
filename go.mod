@@ -1,9 +1,9 @@
 module github.com/tailscale/tailcat
 
-// Tailcat's H3 core is based on v1.104.7 with the backports used by Tailcat 0.8.1.
-replace tailscale.com => github.com/LiuTangLei/tailscale v1.104.7-tailcat.2
+// Tailcat's H3 core is based on v1.104.7 with the backports used by Tailcat 0.8.2.
+replace tailscale.com => github.com/LiuTangLei/tailscale v1.104.7-tailcat.3
 
-replace github.com/quic-go/quic-go => github.com/LiuTangLei/quic-go v0.65.0-quic.5
+replace github.com/quic-go/quic-go => github.com/LiuTangLei/quic-go v0.65.0-quic.6
 
 replace github.com/refraction-networking/utls => github.com/LiuTangLei/utls v1.8.3-quic.2
 

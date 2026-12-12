@@ -1,5 +1,12 @@
 # tailcat-quic changelog
 
+## v0.8.2-quic
+
+- Reuse QUIC datagram buffers and reduce copying between the UDP socket and the H3 transport.
+- Apply BBRv3 probe loss feedback before the next acknowledgement arrives.
+- Recheck H3 authorization before queuing a batch and stop canceled sends when the active path changes.
+- Batch direct QUIC sends on macOS and retry unsent datagrams after a partial batch send.
+
 ## v0.8.1-quic
 
 - Notify newly admitted peers directly and coalesce endpoint changes for existing peers.
