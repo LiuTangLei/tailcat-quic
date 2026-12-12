@@ -14,6 +14,7 @@ import (
 	"log"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"regexp"
 	"strings"
 
@@ -46,7 +47,11 @@ func sourceSum(tag, revision string) (string, error) {
 		return "", err
 	}
 	defer os.Remove(f.Name())
-	err = zip.CreateFromVCS(f, module.Version{Path: app, Version: tag}, ".", revision, "")
+	// x/mod detects Git by the .git directory in the main checkout.
+	// Linked checkouts share that object database. Always archive the
+	// resolved commit, independent of the main checkout's HEAD and files.
+	root := filepath.Dir(git("rev-parse", "--path-format=absolute", "--git-common-dir"))
+	err = zip.CreateFromVCS(f, module.Version{Path: app, Version: tag}, root, revision, "")
 	closeErr := f.Close()
 	if err != nil {
 		return "", err
