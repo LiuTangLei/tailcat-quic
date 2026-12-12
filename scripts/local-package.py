@@ -50,7 +50,10 @@ def main() -> None:
     overrides = [('tailscale.com', a.tailscale_root), ('github.com/quic-go/quic-go', a.quic_root)]
     if not a.test_only and (dirty or any(path for _, path in overrides)):
         p.error('release requires clean source and no local dependency overrides')
+    validation = 'docs/release-validation-'+a.version+'.md'
     if not a.test_only:
+        if not (root/validation).is_file():
+            p.error('missing required release validation document: '+validation)
         subprocess.run(['go', 'run', '-mod=readonly', 'scripts/check-installers.go',
                         '-version', a.version, '-revision', 'HEAD'], check=True)
     if (out / 'build.json').exists():
@@ -103,9 +106,7 @@ def main() -> None:
         docs = ['LICENSE', 'README.md', 'README.zh-CN.md', 'README.ja.md', 'INSTALL.md', 'SECURITY.md', 'THIRD_PARTY_NOTICES.md']
         docs += ['CHANGELOG.md', 'RELEASING.md', 'docs/manual-release.md',
                  'docs/experimental.md', 'docs/wg-quic4-acceptance-20260927.md']
-        validation = 'docs/release-validation-'+a.version+'.md'
-        if (root/validation).is_file():
-            docs.append(validation)
+        docs.append(validation)
         members = [('tailcat'+suffix, binary.read_bytes(), 0o755)]
         members += [(name, (root/name).read_bytes(), 0o644) for name in docs]
         name = 'tailcat_'+a.version[1:]+'_'+goos+'_'+arch+('v7' if arch == 'arm' else '')
