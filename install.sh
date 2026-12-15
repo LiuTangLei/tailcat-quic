@@ -1,11 +1,11 @@
 #!/bin/sh
 # Install the QUIC fork only. No sudo, service startup, keys or firewall changes.
 # Usage: curl -fsSL .../install.sh | sh
-#        sh install.sh --version v0.8.0-quic.2 --bin-dir /custom/bin
+#        sh install.sh --version v0.8.0 --bin-dir /custom/bin
 set -eu
 
 tailcat_install() {
-    version=${TAILCAT_VERSION:-v0.8.0-quic.2}
+    version=${TAILCAT_VERSION:-v0.8.0}
     bindir=${TAILCAT_BIN_DIR:-}
     dry_run=false
     while [ "$#" -gt 0 ]; do
@@ -15,11 +15,11 @@ tailcat_install() {
                 case "$1" in --version) version=$2;; --bin-dir) bindir=$2;; esac
                 shift 2 ;;
             --dry-run) dry_run=true; shift ;;
-            -h|--help) echo 'Usage: install.sh [--version vX.Y.Z-quic] [--bin-dir PATH] [--dry-run]'; return 0 ;;
+            -h|--help) echo 'Usage: install.sh [--version vX.Y.Z] [--bin-dir PATH] [--dry-run]'; return 0 ;;
             *) echo "Unknown argument: $1" >&2; return 2 ;;
         esac
     done
-    printf '%s\n' "$version" | LC_ALL=C grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+(-quic(\.[0-9]+)?)?$' || {
+    printf '%s\n' "$version" | LC_ALL=C grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+$' || {
         echo 'Invalid QUIC release version.' >&2; return 2;
     }
     case "$(uname -s)" in

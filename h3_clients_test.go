@@ -8,9 +8,9 @@ import (
 	"testing"
 	"time"
 
+	"github.com/LiuTangLei/wireguard-go/device"
 	"tailscale.com/tailcfg"
 	"tailscale.com/types/key"
-	"tailscale.com/wgengine"
 )
 
 func TestH3AdmissionReclaimsDisconnectedHistory(t *testing.T) {
@@ -18,7 +18,7 @@ func TestH3AdmissionReclaimsDisconnectedHistory(t *testing.T) {
 	b := &locoBackend{clients: make(map[key.NodePublic]*tailcfg.Node)}
 	active := key.NewNode().Public()
 	lease := newH3ClientLease(now.Add(-24 * time.Hour))
-	lease.update(wgengine.PeerWireGuardStateEstablished, now.Add(-24*time.Hour))
+	lease.update(device.PeerSessionEstablished, now.Add(-24*time.Hour))
 	b.clients[active] = &tailcfg.Node{Key: active}
 	b.clientLeases.Store(active, lease)
 	// More than two complete capacity windows must not permanently exhaust
@@ -38,7 +38,7 @@ func TestH3AdmissionReclaimsDisconnectedHistory(t *testing.T) {
 		}
 		peer := key.NewNode().Public()
 		l := newH3ClientLease(now.Add(-2 * h3ClientGrace))
-		l.update(wgengine.PeerWireGuardStateExpired, now.Add(-2*h3ClientGrace))
+		l.update(device.PeerSessionExpired, now.Add(-2*h3ClientGrace))
 		b.clients[peer] = &tailcfg.Node{Key: peer}
 		b.clientLeases.Store(peer, l)
 	}
@@ -49,9 +49,9 @@ func TestH3AdmissionReclaimsDisconnectedHistory(t *testing.T) {
 
 func TestH3AdmissionProtectsRecentAndEstablishedSessions(t *testing.T) {
 	now := time.Now()
-	for _, state := range []wgengine.PeerWireGuardState{
-		wgengine.PeerWireGuardStateNone, wgengine.PeerWireGuardStateHandshake,
-		wgengine.PeerWireGuardStateEstablished, wgengine.PeerWireGuardStateExpired,
+	for _, state := range []device.PeerSessionState{
+		device.PeerSessionNone, device.PeerSessionHandshake,
+		device.PeerSessionEstablished, device.PeerSessionExpired,
 	} {
 		lease := newH3ClientLease(now)
 		lease.update(state, now)
@@ -59,7 +59,7 @@ func TestH3AdmissionProtectsRecentAndEstablishedSessions(t *testing.T) {
 			t.Fatalf("recent state %v reclaimed", state)
 		}
 		_, ok := lease.reclaimable(now.Add(2 * h3ClientGrace))
-		if ok == (state == wgengine.PeerWireGuardStateEstablished) {
+		if ok == (state == device.PeerSessionEstablished) {
 			t.Fatalf("incorrect reclamation for aged state %v", state)
 		}
 	}
@@ -78,7 +78,7 @@ func TestH3SessionCallbackDoesNotTakePolicyLock(t *testing.T) {
 		go func() {
 			defer wg.Done()
 			for j := 0; j < 100; j++ {
-				b.onH3SessionState(peer, wgengine.PeerWireGuardStateEstablished)
+				b.onH3SessionState(peer, device.PeerSessionInfo{State: device.PeerSessionEstablished})
 				lease.reclaimable(time.Now())
 			}
 		}()

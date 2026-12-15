@@ -2,13 +2,13 @@
 # No elevation, execution-policy changes, services or network settings.
 [CmdletBinding()]
 param(
-    [string]$Version = 'v0.8.0-quic.2',
+    [string]$Version = 'v0.8.0',
     [string]$InstallDir = (Join-Path $env:LOCALAPPDATA 'Programs\tailcat-quic'),
     [switch]$NoPath,
     [switch]$DryRun
 )
 $ErrorActionPreference = 'Stop'
-if ($Version -notmatch '^v[0-9]+\.[0-9]+\.[0-9]+(-quic(\.[0-9]+)?)?$') { throw 'Invalid QUIC release version.' }
+if ($Version -notmatch '^v[0-9]+\.[0-9]+\.[0-9]+$') { throw 'Invalid QUIC release version.' }
 if (-not [IO.Path]::IsPathRooted($InstallDir)) { throw 'InstallDir must be absolute.' }
 $nativeArch = if ($env:PROCESSOR_ARCHITEW6432) { $env:PROCESSOR_ARCHITEW6432 } else { $env:PROCESSOR_ARCHITECTURE }
 switch ($nativeArch.ToUpperInvariant()) {

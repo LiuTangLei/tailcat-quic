@@ -27,7 +27,7 @@ The installers select your platform and verify the download. Archives, DEB/RPM, 
 This fork tracks upstream v0.8.0. For Go installs, pin the corrected fork revision explicitly.
 
 ```sh
-go run github.com/LiuTangLei/tailcat-quic/install@v0.8.0-quic.2
+go run github.com/LiuTangLei/tailcat-quic/install@v0.8.0
 ```
 
 ## Quick start

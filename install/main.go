@@ -19,7 +19,7 @@ import (
 	"strings"
 )
 
-const version = "v0.8.0-quic.2"
+const version = "v0.8.0"
 const sourceSum = "h1:ku9/MOkx2zSAInu5qzwJNAetPYQsdR0PknRvoJs9sFk="
 
 func goOutput(args ...string) (string, error) {

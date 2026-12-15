@@ -4,6 +4,6 @@ Application source and packages are maintained in [LiuTangLei/tailcat-quic](http
 
 For a code change, run the relevant tests and include a short explanation of the behavior and validation. Networking changes need both-direction integrity and performance evidence; retain failures and slower samples. Browser changes need real-browser checks as well as a successful WASM build.
 
-Use the [release procedure](docs/manual-release.md) to build, verify and publish. New versions use semantic versions or a `-quic` suffix. Historical tags are immutable.
+Use the [release procedure](docs/manual-release.md) to build, verify and publish. Use the exact upstream release tag without a suffix. Historical tags are immutable.
 
 See the validation record attached to each [release](https://github.com/LiuTangLei/tailcat-quic/releases).

@@ -3,7 +3,7 @@
 
 //go:build ignore
 
-// Run with go run -mod=readonly scripts/check-installers.go -version vX.Y.Z-quic.
+// Run with go run -mod=readonly scripts/check-installers.go -version vX.Y.Z.
 // Check the actual Git objects, not the checkout's potentially newer installers.
 package main
 
@@ -33,6 +33,26 @@ func git(args ...string) string {
 		log.Fatal(err)
 	}
 	return strings.TrimSpace(string(data))
+}
+
+// Read the fork directly because the local plain tag may refer to upstream.
+func publishedCommit(tag string) string {
+	ref := "refs/tags/" + tag
+	refs := git("ls-remote", "https://"+app+".git", ref, ref+"^{}")
+	var id string
+	for line := range strings.SplitSeq(refs, "\n") {
+		hash, name, _ := strings.Cut(line, "\t")
+		if name == ref+"^{}" {
+			return hash
+		}
+		if name == ref {
+			id = hash
+		}
+	}
+	if id == "" {
+		log.Fatal("missing published tag ", tag)
+	}
+	return id
 }
 
 func commit(ref string) string {
@@ -92,8 +112,8 @@ func main() {
 	if *sumOnly && (*published || *stable != "") {
 		log.Fatal("-print-sum cannot be combined with verification")
 	}
-	if flag.NArg() != 0 || !regexp.MustCompile(`^v[0-9]+\.[0-9]+\.[0-9]+(-quic(\.[0-9]+)?)?$`).MatchString(*tag) {
-		log.Fatal("expected -version vX.Y.Z or vX.Y.Z-quic[.N]")
+	if flag.NArg() != 0 || !regexp.MustCompile(`^v[0-9]+\.[0-9]+\.[0-9]+$`).MatchString(*tag) {
+		log.Fatal("expected -version vX.Y.Z")
 	}
 	rev := commit(*revision)
 	sum, err := sourceSum(*tag, rev)
@@ -106,7 +126,7 @@ func main() {
 	}
 	check(rev, *tag, sum)
 	if *published || *stable != "" {
-		if commit("refs/tags/"+*tag) != rev {
+		if publishedCommit(*tag) != rev {
 			log.Fatal("application tag does not match release commit")
 		}
 		cmd := exec.Command("go", "mod", "download", "-json", app+"@"+*tag)
@@ -127,7 +147,7 @@ func main() {
 	}
 	if *stable != "" {
 		check(commit(*stable), *tag, sum)
-		checkBootstrap(commit("refs/tags/install/"+*tag), *tag, sum)
+		checkBootstrap(publishedCommit("install/"+*tag), *tag, sum)
 	}
 	fmt.Println("Verified installers", *tag, rev, sum)
 }

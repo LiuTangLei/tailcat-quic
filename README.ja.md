@@ -27,7 +27,7 @@ irm https://raw.githubusercontent.com/LiuTangLei/tailcat-quic/quic-v0.7/install.
 このリリースは上流の v0.8.0 に基づきます。Go からのインストールでは修正後のバージョンを指定してください。
 
 ```sh
-go run github.com/LiuTangLei/tailcat-quic/install@v0.8.0-quic.2
+go run github.com/LiuTangLei/tailcat-quic/install@v0.8.0
 ```
 
 ## クイックスタート

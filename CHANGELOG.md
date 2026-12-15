@@ -1,5 +1,11 @@
 # tailcat-quic changelog
 
+## v0.8.0
+
+- Use the shared Tailscale v1.106.6 core and quic-go v0.66.0.
+- Track H3 lease state through the new peer session callback.
+- Match upstream Tailcat numbering and keep the installer pinned to the exact version.
+
 ## v0.8.0-quic.2
 
 - Restore the upstream v0.8.0 base in the version string. The changes previously published under v0.8.1-quic and v0.8.2-quic are included.

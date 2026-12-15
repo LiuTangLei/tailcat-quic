@@ -7,20 +7,20 @@ import (
 	"testing"
 	"time"
 
-	"tailscale.com/wgengine"
+	"github.com/LiuTangLei/wireguard-go/device"
 )
 
 func TestH3RetirementAndEstablishmentHaveOneWinner(t *testing.T) {
 	now := time.Now()
 	for i := 0; i < 2000; i++ {
 		lease := newH3ClientLease(now.Add(-2 * h3ClientGrace))
-		lease.update(wgengine.PeerWireGuardStateExpired, now.Add(-2*h3ClientGrace))
+		lease.update(device.PeerSessionExpired, now.Add(-2*h3ClientGrace))
 		start := make(chan struct{})
 		updated := make(chan bool, 1)
 		retired := make(chan bool, 1)
 		go func() {
 			<-start
-			updated <- lease.update(wgengine.PeerWireGuardStateEstablished, now)
+			updated <- lease.update(device.PeerSessionEstablished, now)
 		}()
 		go func() {
 			<-start
@@ -31,7 +31,7 @@ func TestH3RetirementAndEstablishmentHaveOneWinner(t *testing.T) {
 		if u == r {
 			t.Fatalf("iteration %d: establish=%v retire=%v, want exactly one winner", i, u, r)
 		}
-		if r && lease.update(wgengine.PeerWireGuardStateEstablished, now) {
+		if r && lease.update(device.PeerSessionEstablished, now) {
 			t.Fatal("late callback resurrected a retired lease")
 		}
 		if u {
@@ -48,7 +48,7 @@ func TestH3RetirementRechecksStateAfterCandidateScan(t *testing.T) {
 	if _, ok := lease.reclaimable(now); !ok {
 		t.Fatal("expected abandoned candidate")
 	}
-	lease.update(wgengine.PeerWireGuardStateEstablished, now)
+	lease.update(device.PeerSessionEstablished, now)
 	if lease.claimRetirement(now) {
 		t.Fatal("candidate scan was allowed to erase a newly established session")
 	}

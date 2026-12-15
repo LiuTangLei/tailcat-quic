@@ -31,8 +31,8 @@ def check_release_version(version: str, merged_tags: list[str]) -> None:
     if not bases:
         raise ValueError('no merged upstream release tag found, fetch upstream tags first')
     base = max(bases, key=lambda tag: tuple(map(int, tag[1:].split('.'))))
-    if not re.fullmatch(re.escape(base) + r'-quic(?:\.[1-9][0-9]*)?', version):
-        raise ValueError(f'latest merged upstream release is {base}, use {base}-quic or {base}-quic.N')
+    if version != base:
+        raise ValueError(f'latest merged upstream release is {base}, use {base}')
 
 
 def main() -> None:
@@ -46,8 +46,8 @@ def main() -> None:
     p.add_argument('--udp-probe', action='store_true')
     p.add_argument('--linux-packages', action='store_true', help='also build .deb/.rpm locally with pinned nFPM')
     a = p.parse_args()
-    if not re.fullmatch(r'v\d+\.\d+\.\d+(?:-quic(?:\.\d+)?)?', a.version):
-        p.error('use a release version such as v0.8.0-quic')
+    if not re.fullmatch(r'v\d+\.\d+\.\d+', a.version):
+        p.error('use a release version such as v0.8.0')
     os.environ['GOWORK'] = 'off'
     root, out = Path.cwd().resolve(), a.output.resolve()
     if out == root or root in out.parents:
