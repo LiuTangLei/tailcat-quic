@@ -1,6 +1,6 @@
 module github.com/tailscale/tailcat
 
-replace tailscale.com => github.com/LiuTangLei/tailscale v1.106.6
+replace tailscale.com => github.com/LiuTangLei/tailscale v1.106.7-0.20261215135244-737dd9ded6b8
 
 replace github.com/quic-go/quic-go => github.com/LiuTangLei/quic-go v0.66.0
 
