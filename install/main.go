@@ -20,7 +20,7 @@ import (
 )
 
 const version = "v0.8.0"
-const sourceSum = "h1:ku9/MOkx2zSAInu5qzwJNAetPYQsdR0PknRvoJs9sFk="
+const sourceSum = "h1:ysz3hxDS3L4vLxViN7jgvz/X0ROzhevSfD1fbMgU9q4="
 
 func goOutput(args ...string) (string, error) {
 	cmd := exec.Command("go", args...)
